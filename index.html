@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>المنصة الرسمية للتواصل</title>
+    <link rel="preload" as="image" href="rss.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
     <style>
         :root {
             --bg-dark: #0b0f19;
@@ -48,7 +49,7 @@
             justify-content: center;
             align-items: center;
             z-index: 9999;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
             padding: 20px;
         }
 
@@ -104,7 +105,7 @@
             background: linear-gradient(90deg, #f59e0b, #fbbf24, #ea580c);
             border-radius: 999px;
             box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
-            animation: fillProgress 1.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+            animation: fillProgress 1.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
         }
 
         @keyframes fillProgress {
@@ -473,7 +474,7 @@
 
     <!-- شاشة الترحيب -->
     <div class="welcome-splash" id="welcomeSplash">
-        <img src="rss.jpg" alt="الشعار" class="splash-logo">
+        <img src="rss.jpg" alt="الشعار" class="splash-logo" fetchpriority="high" decoding="async">
         <div class="splash-title">أهلاً وسهلاً بكم</div>
         <div class="splash-sub">منصة التواصل والدفع الرسمية</div>
         
@@ -484,7 +485,7 @@
     </div>
 
     <div class="container">
-        <img src="rss.jpg" alt="الشعار الرسمي" class="brand-logo-img">
+        <img src="rss.jpg" alt="الشعار الرسمي" class="brand-logo-img" decoding="async">
         <h1 class="brand-title">منصة التواصل الرسمية</h1>
         <p class="brand-subtitle">يرجى اختيار الشخص المطلوب للتواصل أو التحويل المالي</p>
 
@@ -655,12 +656,20 @@
     <div id="hiddenQrContainer" style="display:none;"></div>
 
     <script>
-        // إخفاء شاشة الترحيب تلقائياً بعد 1.8 ثانية
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                document.getElementById('welcomeSplash').classList.add('hidden');
-            }, 1800);
+        // إخفاء شاشة الترحيب فوراً بعد 1.6 ثانية دون انتظار اكتمال تحميل الصور أو الملفات الخارجية
+        function hideSplash() {
+            const splash = document.getElementById('welcomeSplash');
+            if (splash && !splash.classList.contains('hidden')) {
+                splash.classList.add('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(hideSplash, 1600);
         });
+
+        // مؤقت احتياطي لضمان عدم بقاء شاشة الترحيب أبداً
+        setTimeout(hideSplash, 1800);
 
         // التبديل بين الشريكين
         function switchPartner(partnerKey, btnElement) {
